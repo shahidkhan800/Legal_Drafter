@@ -6,9 +6,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# -------------------------------
+# ==========================================
 # APPLICATION CONFIGURATION
-# -------------------------------
+# ==========================================
 
 st.set_page_config(
     page_title="Pakistani Legal Drafting AI",
@@ -17,17 +17,20 @@ st.set_page_config(
 )
 
 st.title("⚖️ Pakistani Legal Drafting AI")
-st.caption("AI-powered legal drafting assistant for civil and criminal cases in Pakistan")
 
-st.warning(
-    "Disclaimer: This application generates AI-assisted legal drafts. "
-    "It is not a substitute for a qualified lawyer. Verify all laws, "
-    "sections, precedents, facts, and procedural requirements before filing."
+st.caption(
+    "AI-powered legal drafting assistant for civil and criminal cases in Pakistan"
 )
 
-# -------------------------------
+st.warning(
+    "LEGAL DISCLAIMER: This application generates AI-assisted legal drafts. "
+    "It is not a substitute for a qualified lawyer. Verify all laws, sections, "
+    "precedents, facts, and procedural requirements before filing."
+)
+
+# ==========================================
 # GROQ API CONFIGURATION
-# -------------------------------
+# ==========================================
 
 api_key = os.getenv("GROQ_API_KEY")
 
@@ -40,17 +43,18 @@ if not api_key:
 if not api_key:
     st.error(
         "Groq API key not found. Please configure GROQ_API_KEY "
-        "in your environment variables or Streamlit secrets."
+        "in your Streamlit Secrets."
     )
     st.stop()
 
 client = Groq(api_key=api_key)
 
+# Active Groq model
 MODEL = "openai/gpt-oss-120b"
 
-# -------------------------------
+# ==========================================
 # LEGAL CASE CATEGORIES
-# -------------------------------
+# ==========================================
 
 case_types = {
     "Civil Case": [
@@ -61,7 +65,7 @@ case_types = {
         "Application for Temporary Injunction",
         "Permanent Injunction Suit",
         "Application for Stay Order",
-        "Appeal",
+        "Civil Appeal",
         "Revision Petition",
         "Execution Petition",
         "Specific Performance Suit",
@@ -86,9 +90,9 @@ case_types = {
     ]
 }
 
-# -------------------------------
-# USER INTERFACE
-# -------------------------------
+# ==========================================
+# SIDEBAR
+# ==========================================
 
 st.sidebar.header("Case Configuration")
 
@@ -116,7 +120,7 @@ province = st.sidebar.selectbox(
 )
 
 court = st.sidebar.selectbox(
-    "Court",
+    "Select Court",
     [
         "Civil Judge",
         "Senior Civil Judge",
@@ -130,15 +134,16 @@ court = st.sidebar.selectbox(
     ]
 )
 
-# -------------------------------
-# CASE DETAILS
-# -------------------------------
+# ==========================================
+# CASE INFORMATION
+# ==========================================
 
 st.subheader("Enter Case Information")
 
 col1, col2 = st.columns(2)
 
 with col1:
+
     petitioner = st.text_input(
         "Plaintiff / Petitioner / Complainant"
     )
@@ -152,6 +157,7 @@ with col1:
     )
 
 with col2:
+
     case_number = st.text_input(
         "Case Number (Optional)"
     )
@@ -169,33 +175,39 @@ facts = st.text_area(
     "Detailed Facts of the Case",
     height=250,
     placeholder=(
-        "Explain the facts chronologically. "
-        "Include dates, events, evidence, allegations, "
-        "and the relief sought."
+        "Explain the facts chronologically. Include dates, "
+        "events, evidence, allegations, and the relief sought."
     )
 )
 
 legal_issues = st.text_area(
     "Legal Issues / Grounds",
     height=150,
-    placeholder="Explain the legal grounds, rights violated, and arguments."
+    placeholder=(
+        "Explain the legal grounds, rights violated, "
+        "and arguments."
+    )
 )
 
 relief = st.text_area(
     "Relief Requested",
     height=100,
-    placeholder="What order or relief should the court grant?"
+    placeholder=(
+        "What order or relief should the court grant?"
+    )
 )
 
 additional_instructions = st.text_area(
     "Additional Instructions",
     height=100,
-    placeholder="Language, format, specific legal arguments, etc."
+    placeholder=(
+        "Language, format, specific legal arguments, etc."
+    )
 )
 
-# -------------------------------
-# AI LEGAL DRAFTING FUNCTION
-# -------------------------------
+# ==========================================
+# LEGAL DRAFTING FUNCTION
+# ==========================================
 
 def generate_legal_draft(
     case_category,
@@ -217,37 +229,45 @@ def generate_legal_draft(
     system_prompt = """
 You are an experienced Pakistani legal drafting assistant.
 
-Your task is to draft formal legal documents in accordance with
+Your task is to prepare formal legal documents according to
 the applicable laws and procedural rules of Pakistan.
 
-IMPORTANT LEGAL INSTRUCTIONS:
+LEGAL INSTRUCTIONS:
 
 1. Use formal Pakistani court drafting style.
-2. Use clear, professional, and legally precise English.
-3. Apply the Pakistan Penal Code (PPC), Code of Criminal Procedure
-   (CrPC), Code of Civil Procedure (CPC), Qanun-e-Shahadat Order,
-   Constitution of Pakistan, and other relevant legislation where applicable.
+2. Use clear, professional, legally precise English.
+3. Consider the Pakistan Penal Code (PPC), Code of Criminal
+   Procedure (CrPC), Code of Civil Procedure (CPC),
+   Qanun-e-Shahadat Order, Constitution of Pakistan,
+   and other relevant legislation where applicable.
 4. Consider provincial amendments and local procedural rules.
-5. Do not invent legal provisions, statutory sections, case laws,
-   citations, court decisions, facts, evidence, or precedents.
+5. Never invent legal provisions, statutory sections,
+   case laws, citations, court decisions, facts, or precedents.
 6. If a provision is uncertain, clearly mark it for verification.
-7. Distinguish between facts supplied by the user and legal arguments.
-8. Do not assume that an allegation has been proved.
-9. Identify missing information using [INSERT REQUIRED INFORMATION].
+7. Distinguish facts supplied by the user from legal arguments.
+8. Do not assume allegations have been proved.
+9. Identify missing information using:
+   [INSERT REQUIRED INFORMATION].
 10. Do not create fictional case citations.
-11. Explain when a draft may require a different procedural remedy.
-12. Include a proper title, court heading, parties, subject,
-    facts, grounds, prayer, verification, and signature blocks
-    wherever appropriate for the document.
+11. Identify if the requested remedy may be procedurally incorrect.
+12. Include a proper court heading, parties, subject, facts,
+    grounds, prayer, verification, and signature blocks,
+    wherever appropriate.
 13. Follow the relevant procedural format of the selected draft.
-14. Do not claim that you have verified current laws from official sources.
-15. Draft a complete document rather than merely explaining how to draft it.
+14. Do not claim that current laws have been independently verified.
+15. Draft a complete legal document rather than merely
+    explaining how to draft it.
+16. Use the selected province and court to consider
+    jurisdiction and applicable procedural requirements.
+17. Clearly mark legal provisions requiring verification.
+18. Do not fabricate evidence or supporting documents.
 
-The generated document must be suitable for review by a Pakistani advocate.
+The generated document must be suitable for review
+by a Pakistani advocate.
 """
 
     user_prompt = f"""
-Prepare a complete Pakistani legal draft using the following information.
+Prepare a complete Pakistani legal draft.
 
 CASE CATEGORY:
 {case_category}
@@ -291,10 +311,12 @@ RELIEF REQUESTED:
 ADDITIONAL INSTRUCTIONS:
 {additional_instructions}
 
-Please produce the complete legal document in formal court drafting format.
+Prepare a complete legal document in formal court drafting format.
 
 Do not invent missing facts or legal citations.
-Clearly identify any information that requires verification.
+
+Clearly identify all information and legal provisions
+that require verification.
 """
 
     completion = client.chat.completions.create(
@@ -316,24 +338,34 @@ Clearly identify any information that requires verification.
     return completion.choices[0].message.content
 
 
-# -------------------------------
-# GENERATE DRAFT
-# -------------------------------
+# ==========================================
+# GENERATE LEGAL DRAFT
+# ==========================================
 
 st.divider()
 
-if st.button("Generate Legal Draft", type="primary", use_container_width=True):
+if st.button(
+    "Generate Legal Draft",
+    type="primary",
+    use_container_width=True
+):
 
     if not facts.strip():
+
         st.error("Please enter the facts of the case.")
 
     elif not petitioner.strip() or not respondent.strip():
+
         st.error("Please enter the names of both parties.")
 
     else:
-        with st.spinner("Drafting your legal document using Groq AI..."):
+
+        with st.spinner(
+            "Generating your legal draft using Groq AI..."
+        ):
 
             try:
+
                 draft = generate_legal_draft(
                     case_category=case_category,
                     draft_type=draft_type,
@@ -354,19 +386,22 @@ if st.button("Generate Legal Draft", type="primary", use_container_width=True):
                 st.session_state["legal_draft"] = draft
 
             except Exception as e:
-                st.error(f"An error occurred: {str(e)}")
+
+                st.error(
+                    f"An error occurred: {str(e)}"
+                )
 
 
-# -------------------------------
-# DISPLAY AND DOWNLOAD DRAFT
-# -------------------------------
+# ==========================================
+# DISPLAY AND DOWNLOAD LEGAL DRAFT
+# ==========================================
 
 if "legal_draft" in st.session_state:
 
     st.subheader("Generated Legal Draft")
 
     edited_draft = st.text_area(
-        "Review and edit your draft",
+        "Review and Edit Your Draft",
         value=st.session_state["legal_draft"],
         height=600
     )
@@ -380,13 +415,31 @@ if "legal_draft" in st.session_state:
     )
 
     st.info(
-        "Review the draft carefully. Verify legal provisions, "
+        "Please review the draft carefully. Verify legal provisions, "
         "court jurisdiction, limitation periods, facts, and "
         "procedural requirements with a qualified Pakistani advocate."
     )
 
+
+# ==========================================
+# FOOTER
+# ==========================================
+
 st.divider()
 
-st.caption(
-    "Pakistani Legal Drafting AI | Powered by Groq and Streamlit"
+st.markdown(
+    """
+    <div style="text-align: center; padding: 10px;">
+        <p style="font-size: 14px; color: gray;">
+            ⚖️ Pakistani Legal Drafting AI
+        </p>
+        <p style="font-size: 15px; font-weight: bold;">
+            This app is made by Shahid Khan.
+        </p>
+        <p style="font-size: 12px; color: gray;">
+            Powered by Groq AI and Streamlit
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True
 )
